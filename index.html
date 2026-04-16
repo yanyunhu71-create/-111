@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中文真实情境模拟 - 点餐任务</title>
+    <style>
+        :root { --primary-color: #ff7e5f; --bg-overlay: rgba(0,0,0,0.6); }
+        body { margin: 0; font-family: 'Malgun Gothic', 'PingFang SC', sans-serif; height: 100vh; overflow: hidden; background: #000; }
+        
+        #scene-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover; background-position: center;
+            transition: background-image 0.8s ease-in-out; z-index: -1;
+        }
+
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-overlay); z-index: 0; }
+
+        .container { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 90vh; padding: 5vh 20px; }
+
+        #avatar { font-size: 100px; filter: drop-shadow(0 0 10px white); margin-bottom: 10px; transition: transform 0.2s; }
+
+        .dialogue-card {
+            background: rgba(255, 255, 255, 0.95); width: 90%; max-width: 700px;
+            padding: 25px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            text-align: center; border-bottom: 8px solid var(--primary-color);
+        }
+
+        .zh { font-size: 30px; font-weight: bold; color: #222; margin: 5px 0; line-height: 1.2; }
+        .py { font-size: 18px; color: #ff5e3a; margin-bottom: 8px; font-family: 'Arial', sans-serif; }
+        .ko { font-size: 19px; color: #666; border-top: 1px solid #eee; padding-top: 10px; margin-top: 10px; }
+
+        .student-zone { width: 90%; max-width: 700px; text-align: center; }
+        #student-text { color: white; font-size: 20px; margin-bottom: 15px; min-height: 1.5em; text-shadow: 1px 1px 5px black; }
+
+        button {
+            background: var(--primary-color); color: white; border: none;
+            padding: 18px 40px; font-size: 22px; border-radius: 50px;
+            cursor: pointer; box-shadow: 0 5px 15px rgba(255,126,95,0.4); transition: 0.3s;
+        }
+        button:active { transform: scale(0.95); }
+
+        /* 结尾通关页 */
+        #finish-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #ff7e5f, #feb47b);
+            display: none; flex-direction: column; align-items: center;
+            justify-content: center; z-index: 100; color: white; text-align: center;
+            padding: 20px;
+        }
+        .trophy { font-size: 100px; margin-bottom: 10px; animation: bounce 1s infinite; }
+        .congrats-zh { font-size: 32px; font-weight: bold; margin: 5px; }
+        .congrats-py { font-size: 18px; opacity: 0.9; margin-bottom: 15px; }
+        .congrats-ko { font-size: 19px; border-top: 1px solid rgba(255,255,255,0.3); padding-top: 15px; width: 85%; }
+
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+    </style>
+</head>
+<body>
+
+    <div id="scene-bg"></div>
+    <div class="overlay"></div>
+
+    <div class="container">
+        <div id="avatar">👨‍🍳</div>
+
+        <div class="dialogue-card">
+            <div id="display-py" class="py">Nín hǎo! Diǎn jī bǎn niǔ kāi shǐ lian xí.</div>
+            <div id="display-zh" class="zh">您好！点击按钮开始练习。</div>
+            <div id="display-ko" class="ko">안녕하세요! 버튼을 눌러 연습을 시작하세요.</div>
+        </div>
+
+        <div class="student-zone">
+            <div id="student-text">准备好了吗？</div>
+            <button id="talk-btn">🎤 开始对话</button>
+        </div>
+    </div>
+
+    <div id="finish-screen">
+        <div class="trophy">🏆</div>
+        <div class="congrats-zh">恭喜你完成了点餐任务！</div>
+        <div class="congrats-py">Gōngxǐ nǐ wánchéng le diǎncān rènwu!</div>
+        <div class="congrats-ko">주문 미션 완료를 축하합니다!</div>
+        
+        <div style="margin-top: 25px;">
+            <div class="congrats-zh" style="font-size: 24px;">下一次你去中国可以自己用中文点单啦！</div>
+            <div class="congrats-py">Xià yí cì nǐ qù Zhōngguó kěyǐ zìjǐ yòng Zhōngwén diǎndān la!</div>
+            <div class="congrats-ko" style="font-size: 18px;">다음에 중국에 가면 스스로 중국어로 주문할 수 있을 거예요!</div>
+        </div>
+        <button onclick="location.reload()" style="margin-top: 35px; background: white; color: #ff7e5f; font-weight: bold;">再玩一次</button>
+    </div>
+
+<script>
+    const scenes = {
+        entrance: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200",
+        eating: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200",
+        table: "https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1200",
+        milktea: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=1200"
+    };
+
+    const flow = [
+        {
+            bg: scenes.entrance,
+            q_zh: "欢迎光临！您好，请问一下您几位？",
+            q_py: "Huānyíng guānglín! Nǐhǎo, qǐngwèn yíxià nín jǐ wèi?",
+            q_ko: "어서 오세요! 안녕하세요, 몇 분이세요?",
+            keywords: ["一", "两", "三", "1", "2", "3", "位"],
+            reply_zh: "好，请坐。请扫码点餐。",
+            reply_py: "Hǎo, qǐng zuò. Qǐng sǎomǎ diǎncān.",
+            reply_ko: "네, 앉으세요. QR코드로 주문해 주세요."
+        },
+        {
+            bg: scenes.eating,
+            q_zh: "您的菜齐了，请慢用。",
+            q_py: "Nín de cài qí le, qǐng mànyòng.",
+            q_ko: "주문하신 음식 다 나왔습니다. 맛있게 드세요.",
+            keywords: ["纸", "水", "巾", "喝", "给"],
+            reply_zh: "好的，没问题，马上给您拿过来。",
+            reply_py: "Hǎo de, méi wèntí, mǎshàng gěi nín ná guòlái.",
+            reply_ko: "네, 문제없습니다. 바로 가져다 드릴게요."
+        },
+        {
+            bg: scenes.table,
+            q_zh: "还有什么可以帮您的吗？",
+            q_py: "Hái yǒu shénme kěyǐ bāng nín de ma?",
+            q_ko: "더 도와드릴까요?",
+            keywords: ["买单", "结账", "多少钱", "一共"],
+            reply_zh: "好的，一共是150块。谢谢光临！",
+            reply_py: "Hǎo de, yígòng shì yìbǎi wǔshí kuài. Xièxie guānglín!",
+            reply_ko: "네, 총 150위안입니다. 감사합니다!"
+        },
+        {
+            bg: scenes.milktea,
+            q_zh: "您的奶茶好了。请问需要打包吗？",
+            q_py: "Nín de nǎichá hǎole. Qǐngwèn xūyào dǎbāo ma?",
+            q_ko: "밀크티 나왔습니다. 포장해 드릴까요?",
+            keywords: ["打包", "带走", "回酒店"],
+            reply_zh: "好的，打包好了。祝您生活愉快！",
+            reply_py: "Hǎo de, dǎbāo hǎole. Zhù nín shēnghuó yúkuài!",
+            reply_ko: "네, 포장 완료되었습니다. 좋은 하루 되세요!"
+        }
+    ];
+
+    let currentStep = 0;
+    const talkBtn = document.getElementById('talk-btn');
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = 'zh-CN';
+
+    function updateDisplay(zh, py, ko) {
+        document.getElementById('display-zh').innerText = zh;
+        document.getElementById('display-py').innerText = py;
+        document.getElementById('display-ko').innerText = ko;
+    }
+
+    function changeBG(url) {
+        document.getElementById('scene-bg').style.backgroundImage = `url('${url}')`;
+    }
+
+    function speak(text, callback) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.lang = 'zh-CN';
+        msg.rate = 0.85;
+        msg.onend = () => { if(callback) callback(); };
+        window.speechSynthesis.speak(msg);
+    }
+
+    function runStep(index) {
+        const item = flow[index];
+        changeBG(item.bg);
+        updateDisplay(item.q_zh, item.q_py, item.q_ko);
+        speak(item.q_zh);
+    }
+
+    talkBtn.onclick = () => {
+        if(currentStep === 0 && document.getElementById('display-zh').innerText.includes("开始练习")) {
+            runStep(0);
+            talkBtn.innerText = "🎤 按住 说话";
+            return;
+        }
+        recognition.start();
+        talkBtn.innerText = "🔴 正在听...";
+    };
+
+    recognition.onresult = (event) => {
+        const result = event.results[0][0].transcript;
+        document.getElementById('student-text').innerText = "你说的： " + result;
+        talkBtn.innerText = "🎤 按住 说话";
+        
+        const item = flow[currentStep];
+        const isMatch = item.keywords.some(k => result.includes(k));
+
+        if (isMatch) {
+            updateDisplay(item.reply_zh, item.reply_py, item.reply_ko);
+            // 说话结束后执行逻辑
+            speak(item.reply_zh, () => {
+                currentStep++;
+                if (currentStep < flow.length) {
+                    setTimeout(() => runStep(currentStep), 1500);
+                } else {
+                    // 如果是最后一句“祝您生活愉快！”，直接出结果页
+                    setTimeout(() => {
+                        document.getElementById('finish-screen').style.display = 'flex';
+                        speak("恭喜你完成了点餐任务！下一次你去中国可以自己用中文点单啦！");
+                    }, 500);
+                }
+            });
+        } else {
+            speak("不好意思，我没听懂。您可以再说一遍吗？");
+        }
+    };
+
+    changeBG(scenes.entrance);
+</script>
+</body>
+</html>
